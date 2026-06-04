@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Таро API — тестирование раскладов</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #eee;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            color: #ffd700;
+        }
+        
+        .spread-selector {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .spread-btn {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,215,0,0.3);
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #eee;
+        }
+        
+        .spread-btn.active {
+            background: #ffd700;
+            color: #1a1a2e;
+            border-color: #ffd700;
+        }
+        
+        .spread-btn:hover {
+            background: rgba(255,215,0,0.3);
+        }
+        
+        .card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .question-area {
+            margin-bottom: 20px;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            font-size: 1em;
+            resize: vertical;
+            font-family: inherit;
+        }
+        
+        textarea::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+        
+        button {
+            background: #ffd700;
+            color: #1a1a2e;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255,215,0,0.3);
+        }
+        
+        .results {
+            margin-top: 30px;
+        }
+        
+        .cards-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .card-item {
+            background: linear-gradient(135deg, #2a2a4e, #1a1a3e);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            flex: 1;
+            min-width: 200px;
+            border: 1px solid rgba(255,215,0,0.3);
+        }
+        
+        .card-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+        
+        .card-position {
+            color: #aaa;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+        
+        .card-meaning {
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+        
+        .reversed {
+            color: #ff6b6b;
+        }
+        
+        .interpretation {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 15px;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+        
+        .readings-left {
+            text-align: center;
+            margin-top: 20px;
+            padding: 10px;
+            background: rgba(255,215,0,0.1);
+            border-radius: 10px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2em;
+        }
+        
+        .error {
+            background: rgba(255,0,0,0.2);
+            border: 1px solid #ff4444;
+            padding: 15px;
+            border-radius: 10px;
+            color: #ff8888;
+        }
+        
+        @media (max-width: 768px) {
+            .cards-container {
+                flex-direction: column;
+            }
+            .spread-selector {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔮 Таро Расклады 🔮</h1>
+        
+        <div class="spread-selector">
+            <button class="spread-btn active" data-spread="one_card">✨ Расклад на 1 карту</button>
+            <button class="spread-btn" data-spread="three_cards">🎴 Расклад на 3 карты</button>
+        </div>
+        
+        <div class="card">
+            <div class="question-area">
+                <textarea id="question" rows="3" placeholder="Задайте свой вопрос... Например: Что меня ждет в карьере? Какие отношения меня ожидают? Какой совет у вселенной для меня?"></textarea>
+            </div>
+            
+            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <button id="telegramBtn" style="background: #0088cc; color: white;">📱 Тест (Telegram ID: 999)</button>
+                <button id="anonBtn" style="background: #555;">👤 Анонимный пользователь</button>
+                <button id="drawBtn" style="background: #ffd700;">🎴 Сделать расклад</button>
+            </div>
+        </div>
+        
+        <div id="results" class="results"></div>
+    </div>
+    
+    <script>
+        let currentUserId = 999;
+        let currentSpread = "one_card";
+        
+        // Переключение типа расклада
+        document.querySelectorAll('.spread-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.spread-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentSpread = btn.dataset.spread;
+            });
+        });
+        
+        // Telegram тест
+        document.getElementById('telegramBtn').addEventListener('click', () => {
+            currentUserId = 999;
+            alert('Тестовый пользователь Telegram ID: 999');
+        });
+        
+        // Анонимный пользователь
+        document.getElementById('anonBtn').addEventListener('click', () => {
+            currentUserId = null;
+            alert('Анонимный пользователь (будет создан новый ID)');
+        });
+        
+        // Основная функция гадания
+        document.getElementById('drawBtn').addEventListener('click', async () => {
+            const question = document.getElementById('question').value || "Общий расклад";
+            const resultsDiv = document.getElementById('results');
+            
+            resultsDiv.innerHTML = '<div class="loading">🔮 Вытягиваю карты... 🔮</div>';
+            
+            try {
+                let endpoint = '';
+                let body = {};
+                
+                if (currentSpread === 'one_card') {
+                    endpoint = '/api/reading/one-card';
+                    body = {
+                        telegram_id: currentUserId,
+                        question: question
+                    };
+                } else {
+                    endpoint = '/api/reading/three-cards';
+                    body = {
+                        telegram_id: currentUserId,
+                        question: question,
+                        positions: ["Прошлое", "Настоящее", "Будущее"]
+                    };
+                }
+                
+                const response = await fetch(`http://localhost:8000${endpoint}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(body)
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Ошибка API');
+                }
+                
+                const data = await response.json();
+                displayResults(data);
+                
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="error">❌ Ошибка: ${error.message}</div>`;
+            }
+        });
+        
+        function displayResults(data) {
+            const resultsDiv = document.getElementById('results');
+            
+            let cardsHtml = '<div class="cards-container">';
+            for (const cardInfo of data.cards) {
+                const isRev = cardInfo.is_reversed;
+                cardsHtml += `
+                    <div class="card-item">
+                        <div class="card-name ${isRev ? 'reversed' : ''}">
+                            ${isRev ? '🔄 ' : ''}${cardInfo.card.name_ru}
+                        </div>
+                        <div class="card-position">${cardInfo.position_name}</div>
+                        <div class="card-meaning">
+                            ${isRev ? 'Перевёрнутое значение:' : 'Прямое значение:'}<br>
+                            ${cardInfo.card[isRev ? 'meaning_reversed' : 'meaning_upright'] || '—'}
+                        </div>
+                    </div>
+                `;
+            }
+            cardsHtml += '</div>';
+            
+            const readingsLeft = data.readings_left;
+            const warningHtml = readingsLeft <= 0 ? 
+                '<div class="error" style="margin-top: 20px;">⚠️ У вас закончились бесплатные расклады. Требуется подписка!</div>' :
+                `<div class="readings-left">✨ Осталось бесплатных раскладов: ${readingsLeft} ✨</div>`;
+            
+            resultsDiv.innerHTML = `
+                ${cardsHtml}
+                <div class="interpretation">${data.interpretation.replace(/\n/g, '<br>')}</div>
+                ${warningHtml}
+            `;
+        }
+    </script>
+</body>
+</html>
